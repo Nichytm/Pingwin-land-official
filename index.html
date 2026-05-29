@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penguin Land — Официальный портал</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Crimson Text', serif;
+      background: #0a0e1a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SNOWFLAKES ── */
+    .snowflakes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .sf {
+      position: absolute;
+      top: -30px;
+      color: rgba(180,220,255,0.4);
+      animation: fall linear infinite;
+      user-select: none;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── GATE OVERLAY ── */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(2px);
+    }
+
+    .gate-modal {
+      background: #0d1525;
+      border: 1px solid rgba(120,160,220,0.3);
+      border-radius: 4px;
+      max-width: 600px;
+      width: 92%;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(50,100,200,0.2);
+      animation: modalIn 0.4s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)     scale(1);    }
+    }
+
+    .gate-header {
+      background: linear-gradient(135deg, #0f1e3a 0%, #162b52 100%);
+      border-bottom: 1px solid rgba(120,160,220,0.25);
+      padding: 1.5rem 2rem 1.25rem;
+      text-align: center;
+    }
+
+    .gate-emblem {
+      display: block;
+      margin: 0 auto 0.5rem;
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+    .gate-emblem-emoji {
+      font-size: 56px;
+      line-height: 1;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .gate-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #c8dcf5;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .gate-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: #6888aa;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .gate-body { padding: 1.5rem 2rem; }
+
+    .gate-intro {
+      font-size: 15px;
+      color: #9bb4cc;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      font-style: italic;
+    }
+
+    .terms-scroll {
+      background: #06090f;
+      border: 1px solid rgba(120,160,220,0.15);
+      border-radius: 3px;
+      padding: 1.25rem 1.5rem;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 1.25rem;
+    }
+    .terms-scroll::-webkit-scrollbar       { width: 4px; }
+    .terms-scroll::-webkit-scrollbar-track { background: #06090f; }
+    .terms-scroll::-webkit-scrollbar-thumb { background: rgba(120,160,220,0.3); border-radius: 2px; }
+
+    .terms-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: #5577aa;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .term-item {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      align-items: flex-start;
+    }
+    .term-num {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4a6fa0;
+      min-width: 22px;
+      padding-top: 2px;
+    }
+    .term-text {
+      font-size: 14px;
+      color: #8aaac4;
+      line-height: 1.65;
+    }
+    .term-text strong { color: #b0ccde; font-weight: 600; }
+
+    .terms-stamp {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      color: #334a6a;
+      letter-spacing: 0.1em;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(120,160,220,0.1);
+    }
+
+    .gate-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-accept {
+      flex: 1;
+      padding: 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      cursor: pointer;
+      background: #1a3a7a;
+      color: #b0ccf0;
+      border: 1px solid #2a5ab0;
+      transition: all 0.2s;
+    }
+    .btn-accept:hover  { background: #1e4494; color: #d0e4ff; transform: translateY(-1px); }
+    .btn-accept:active { transform: translateY(0); }
+
+    .btn-decline {
+      flex: 1;
+      padding: 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      cursor: pointer;
+      background: transparent;
+      color: #445566;
+      border: 1px solid rgba(120,160,220,0.15);
+      transition: all 0.2s;
+    }
+    .btn-decline:hover { color: #667788; border-color: rgba(120,160,220,0.25); }
+
+    .decline-msg {
+      display: none;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .decline-msg .dm-icon { font-size: 36px; margin-bottom: 8px; }
+    .decline-msg p {
+      font-family: 'Crimson Text', serif;
+      color: #6688aa;
+      font-size: 15px;
+      font-style: italic;
+      margin: 4px 0;
+    }
+    .try-again {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: #4466aa;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 8px;
+      display: inline-block;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+    }
+
+    /* ── MAIN SITE ── */
+    .site-content {
+      display: none;
+      position: relative;
+      z-index: 10;
+      animation: fadeIn 0.8s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .site-nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0.75rem 2rem;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(120,160,220,0.12);
+      flex-wrap: wrap;
+    }
+    .nav-item {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: #5577aa;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-item:hover { color: #88aacc; }
+    .nav-item.active { color: #a8c8ee; border-bottom-color: rgba(120,180,255,0.4); }
+
+    /* ── PAGES ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── HERO (главная) ── */
+    .site-hero {
+      padding: 3rem 1rem 4rem;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-emblem {
+      display: block;
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      margin: 0 auto 0.5rem;
+    }
+    .hero-emblem-emoji {
+      font-size: 72px;
+      line-height: 1;
+      display: block;
+      margin-bottom: 0.5rem;
+      animation: bob 3s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: #c8dcf5;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 40px rgba(80,140,220,0.3);
+    }
+    .hero-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      color: #3a5a80;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+    .hd-line { flex: 1; height: 1px; background: rgba(120,160,220,0.15); max-width: 100px; }
+    .hd-icon { color: #2a4a70; font-size: 16px; }
+
+    .hero-desc {
+      font-size: 17px;
+      color: #7799bb;
+      line-height: 1.8;
+      font-style: italic;
+      max-width: 500px;
+      margin: 0 auto 2rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #4a80bb;
+      display: block;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #335566;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .citizen-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20,50,100,0.4);
+      border: 1px solid rgba(120,160,220,0.2);
+      border-radius: 3px;
+      padding: 10px 20px;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: #5577aa;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 1rem;
+    }
+
+    /* ── ПРАВИТЕЛЬСТВО ── */
+    .gov-page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .gov-page-title {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #c8dcf5;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .gov-page-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      color: #3a5a80;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .gov-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+    .gov-divider .hd-line { max-width: 160px; }
+
+    .gov-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .gov-card {
+      background: rgba(10,20,45,0.6);
+      border: 1px solid rgba(120,160,220,0.18);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .gov-card:hover {
+      border-color: rgba(120,180,255,0.35);
+      box-shadow: 0 0 30px rgba(50,100,200,0.12);
+    }
+
+    .gov-card-photo-wrap {
+      width: 160px;
+      min-width: 160px;
+      background: rgba(5,10,25,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-right: 1px solid rgba(120,160,220,0.1);
+      position: relative;
+    }
+
+    .gov-card-photo {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      filter: sepia(0.15) contrast(1.05);
+      transition: filter 0.3s;
+    }
+    .gov-card:hover .gov-card-photo { filter: sepia(0) contrast(1.1); }
+
+    .gov-card-photo-fallback {
+      font-size: 64px;
+      opacity: 0.35;
+    }
+
+    .gov-card-body {
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .gov-card-rank {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: #3a5a80;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .gov-card-name {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #b8d4f0;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+
+    .gov-card-desc {
+      font-family: 'Crimson Text', serif;
+      font-size: 16px;
+      color: #7799bb;
+      line-height: 1.75;
+    }
+
+    .gov-card-accent {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #2a4a6a;
+      border-top: 1px solid rgba(120,160,220,0.1);
+      padding-top: 0.6rem;
+      width: 100%;
+    }
+
+    /* ── КАРТА ── */
+    .map-page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+    .map-container {
+      background: rgba(10,20,45,0.6);
+      border: 1px solid rgba(120,160,220,0.18);
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 1.25rem;
+    }
+    .map-link-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .map-open-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #b0ccf0;
+      background: #1a3a7a;
+      border: 1px solid #2a5ab0;
+      border-radius: 3px;
+      padding: 10px 22px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .map-open-btn:hover { background: #1e4494; color: #d0e4ff; }
+
+    /* ── ЗАКОНЫ ── */
+    .laws-page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+    .laws-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .law-item {
+      display: flex;
+      gap: 1.25rem;
+      align-items: flex-start;
+      background: rgba(10,20,45,0.5);
+      border: 1px solid rgba(120,160,220,0.14);
+      border-radius: 5px;
+      padding: 1.1rem 1.5rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .law-item:hover {
+      border-color: rgba(120,180,255,0.3);
+      box-shadow: 0 0 20px rgba(50,100,200,0.08);
+    }
+    .law-num {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4a6fa0;
+      min-width: 28px;
+      padding-top: 2px;
+      text-align: center;
+    }
+    .law-body { flex: 1; }
+    .law-text {
+      font-family: 'Crimson Text', serif;
+      font-size: 17px;
+      color: #8aaac4;
+      line-height: 1.7;
+    }
+    .laws-stamp {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      color: #334a6a;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(120,160,220,0.1);
+    }
+
+    /* Президент — особая рамка */
+    .gov-card.president {
+      border-color: rgba(180,150,80,0.3);
+    }
+    .gov-card.president:hover {
+      border-color: rgba(200,170,100,0.5);
+      box-shadow: 0 0 40px rgba(150,120,50,0.15);
+    }
+    .gov-card.president .gov-card-rank { color: #7a6030; }
+    .gov-card.president .gov-card-name { color: #d4c080; }
+
+    /* Адаптив */
+    @media (max-width: 560px) {
+      .gov-card { flex-direction: column; }
+      .gov-card-photo-wrap {
+        width: 100%;
+        min-width: unset;
+        border-right: none;
+        border-bottom: 1px solid rgba(120,160,220,0.1);
+      }
+      .gov-card-photo { height: 220px; }
+      .gov-card-body { padding: 1.25rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- падающий снег -->
+<div class="snowflakes" id="snow"></div>
+
+<!-- ── ОКНО СОГЛАШЕНИЯ ── -->
+<div class="gate-overlay" id="gate">
+  <div class="gate-modal">
+
+    <div class="gate-header">
+      <span class="gate-emblem-emoji">🐧</span>
+      <p class="gate-title">Penguin Land</p>
+      <p class="gate-subtitle">Официальный портал государства</p>
+    </div>
+
+    <div class="gate-body">
+      <div id="gate-main">
+        <p class="gate-intro">Прежде чем войти, вы обязаны ознакомиться и принять условия гражданского соглашения.</p>
+
+        <div class="terms-scroll">
+          <p class="terms-heading">Гражданское соглашение № 001-GL</p>
+
+          <div class="term-item">
+            <span class="term-num">I.</span>
+            <p class="term-text">Вы соглашаетесь с тем, что становитесь <strong>мобилизационно пригодным</strong>. По приказу нашего генерала вы будете <strong>принудительно мобилизированы</strong> в любой промежуток времени без предварительного уведомления.</p>
+          </div>
+
+          <div class="term-item">
+            <span class="term-num">II.</span>
+            <p class="term-text">Вы становитесь <strong>рабом правительства</strong> и обязуетесь исполнять все приказы <strong>Депутатов</strong> беспрекословно и незамедлительно.</p>
+          </div>
+
+          <p class="terms-stamp">Документ утверждён Верховным Советом Пингвин Ленда • Версия 1.0</p>
+        </div>
+
+        <div class="gate-actions">
+          <button class="btn-accept" onclick="acceptTerms()">✓ Принимаю условия</button>
+          <button class="btn-decline" onclick="declineTerms()">Принять без принятия</button>
+        </div>
+      </div>
+
+      <div class="decline-msg" id="decline-msg">
+        <div class="dm-icon">🚫</div>
+        <p>Вход без принятия условий невозможен.</p>
+        <p>Государство Пингвин Ленд не принимает уклонистов.</p>
+        <button class="try-again" onclick="tryAgain()">Вернуться к соглашению</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ОСНОВНОЙ САЙТ ── -->
+<div class="site-content" id="site">
+
+  <nav class="site-nav">
+    <span class="nav-item active" onclick="showPage('home', this)">Главная</span>
+    <span class="nav-item" onclick="showPage('gov', this)">Правительство</span>
+    <span class="nav-item" onclick="showPage('map', this)">Карта государства</span>
+    <span class="nav-item" onclick="showPage('laws', this)">Законы</span>
+  </nav>
+
+  <!-- ── ГЛАВНАЯ ── -->
+  <div class="page active" id="page-home">
+    <div class="site-hero">
+      <span class="hero-emblem-emoji">🐧</span>
+
+      <h1 class="hero-title">Penguin Land</h1>
+      <p class="hero-subtitle">Государство силы, льда и порядка</p>
+
+      <div class="hero-divider">
+        <div class="hd-line"></div>
+        <span class="hd-icon">❄</span>
+        <div class="hd-line"></div>
+      </div>
+
+      <p class="hero-desc">Добро пожаловать в великое государство Пингвин Ленд — где каждый гражданин служит во имя порядка, а лёд держит скрепы нации.</p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-num">48</span>
+          <span class="stat-label">Граждан</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Депутаты</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">12</span>
+          <span class="stat-label">Армия (монголов)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">Приказов</span>
+        </div>
+      </div>
+
+      <div class="citizen-badge">
+        ✓ &nbsp; Вы зарегистрированы как гражданин Пингвин Ленда
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ПРАВИТЕЛЬСТВО ── -->
+  <div class="page" id="page-gov">
+    <div class="gov-page">
+      <h2 class="gov-page-title">Правительство</h2>
+      <p class="gov-page-subtitle">Верховные представители государства Пингвин Ленд</p>
+
+      <div class="gov-divider">
+        <div class="hd-line"></div>
+        <span class="hd-icon">❄</span>
+        <div class="hd-line"></div>
+      </div>
+
+      <div class="gov-cards">
+
+        <!-- ПРЕЗИДЕНТ -->
+        <div class="gov-card president">
+          <div class="gov-card-photo-wrap">
+            <img
+              src="prezikkent.jpg"
+              alt="Президент Иллюща"
+              class="gov-card-photo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <span class="gov-card-photo-fallback" style="display:none;">🐧</span>
+          </div>
+          <div class="gov-card-body">
+            <span class="gov-card-rank">Президент Пингвин Ленда</span>
+            <span class="gov-card-name">Иллюща</span>
+            <p class="gov-card-desc">Один из основателей Пингвин-Ленда. Правит твёрдой рукой и холодным сердцем. Царь-батюшка всея пингвиньих земель.</p>
+            <span class="gov-card-accent">✦ Основатель государства</span>
+          </div>
+        </div>
+
+        <!-- ВИЦЕ-ПРЕЗИДЕНТ -->
+        <div class="gov-card">
+          <div class="gov-card-photo-wrap">
+            <img
+              src="vize-prezikkent.jpg"
+              alt="Вице-президент Егорчик"
+              class="gov-card-photo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <span class="gov-card-photo-fallback" style="display:none;">🐧</span>
+          </div>
+          <div class="gov-card-body">
+            <span class="gov-card-rank">Вице-президент Пингвин Ленда</span>
+            <span class="gov-card-name">Егорчик</span>
+            <p class="gov-card-desc">Заступник Президента и первый Негодяй государства (в самом хорошем смысле этого слова). Страстно любит разрабатывать программы и сайты.</p>
+            <span class="gov-card-accent">✦ Разработчик • Заступник</span>
+          </div>
+        </div>
+
+        <!-- ГЕНЕРАЛ -->
+        <div class="gov-card">
+          <div class="gov-card-photo-wrap">
+            <img
+              src="gayneral.jpg"
+              alt="Генерал Бугданчик"
+              class="gov-card-photo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <span class="gov-card-photo-fallback" style="display:none;">🐧</span>
+          </div>
+          <div class="gov-card-body">
+            <span class="gov-card-rank">Генерал трусиков Пингвин Ленда</span>
+            <span class="gov-card-name">Бугданчик</span>
+            <p class="gov-card-desc">Любит охотиться на бабушек и плохих мальчиков. Именно благодаря своим выдающимся боевым заслугам дослужился до почётного звания Генерала трусиков.</p>
+            <span class="gov-card-accent">✦ Генерал трусиков • Охотник</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── КАРТА ГОСУДАРСТВА ── -->
+  <div class="page" id="page-map">
+    <div class="map-page">
+      <h2 class="gov-page-title">Карта государства</h2>
+      <p class="gov-page-subtitle">Официальная территория Республики Пингвин Ленд</p>
+
+      <div class="gov-divider">
+        <div class="hd-line"></div>
+        <span class="hd-icon">❄</span>
+        <div class="hd-line"></div>
+      </div>
+
+      <div class="map-container">
+        <iframe
+          src="https://www.google.com/maps/d/embed?mid=17vECZM7na9ILKHlD6GhXXUqoM-T_Io8"
+          width="100%"
+          height="500"
+          style="border:none; border-radius: 6px;"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+        <div class="map-link-row">
+          <a
+            href="https://www.google.com/maps/d/u/0/edit?mid=17vECZM7na9ILKHlD6GhXXUqoM-T_Io8&usp=sharing"
+            target="_blank"
+            class="map-open-btn"
+          >🗺 Открыть карту в Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ЗАКОНЫ ── -->
+  <div class="page" id="page-laws">
+    <div class="laws-page">
+      <h2 class="gov-page-title">Законы Республики</h2>
+      <p class="gov-page-subtitle">Официальный свод законов государства Пингвин Ленд</p>
+
+      <div class="gov-divider">
+        <div class="hd-line"></div>
+        <span class="hd-icon">❄</span>
+        <div class="hd-line"></div>
+      </div>
+
+      <div class="laws-list">
+
+        <div class="law-item">
+          <span class="law-num">I</span>
+          <div class="law-body">
+            <p class="law-text">Защищать верой, правдой и силой своё государство от помешательств.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">II</span>
+          <div class="law-body">
+            <p class="law-text">Запрещено проявление коммунизма. Запрещены демонстрации на улице.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">III</span>
+          <div class="law-body">
+            <p class="law-text">Если в государстве проводятся выборы, то участвовать в них может только тот, кто не подавляет других чем-либо или имеет бизнес внутри государства.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">IV</span>
+          <div class="law-body">
+            <p class="law-text">Абсолютно каждый гражданин Республики Пингвин Ленд имеет право получить помощь от правительства.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">V</span>
+          <div class="law-body">
+            <p class="law-text">Запрещено сотрудничество с врагами нашей великой Республики.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">VI</span>
+          <div class="law-body">
+            <p class="law-text">Запрещено осквернять правительство или государство. Разрешено жаловаться, указывая на проблемы.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">VII</span>
+          <div class="law-body">
+            <p class="law-text">Измена государству или частое нарушение законов уголовно наказуемо и не приветствуется.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">VIII</span>
+          <div class="law-body">
+            <p class="law-text">Оплата налога не является обязательной, но за это гражданин ожидает получить поощрение.</p>
+          </div>
+        </div>
+
+        <div class="law-item">
+          <span class="law-num">IX</span>
+          <div class="law-body">
+            <p class="law-text">Для получения гражданства Республики Пингвин Ленд человек обязан подать заявку на вступление напрямую в правительство.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="laws-stamp">Свод законов утверждён Верховным Советом Пингвин Ленда</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Генерация снежинок
+  (function() {
+    var snow = document.getElementById('snow');
+    var chars = ['❄', '❅', '❆', '·', '•'];
+    for (var i = 0; i < 35; i++) {
+      var s = document.createElement('span');
+      s.className = 'sf';
+      s.textContent = chars[Math.floor(Math.random() * chars.length)];
+      s.style.left = (Math.random() * 100) + 'vw';
+      s.style.fontSize = (10 + Math.random() * 16) + 'px';
+      s.style.animationDuration = (6 + Math.random() * 12) + 's';
+      s.style.animationDelay = (Math.random() * 10) + 's';
+      s.style.opacity = 0.15 + Math.random() * 0.35;
+      snow.appendChild(s);
+    }
+  })();
+
+  function acceptTerms() {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('site').style.display = 'block';
+  }
+
+  function declineTerms() {
+    document.getElementById('gate-main').style.display = 'none';
+    document.getElementById('decline-msg').style.display = 'block';
+  }
+
+  function tryAgain() {
+    document.getElementById('decline-msg').style.display = 'none';
+    document.getElementById('gate-main').style.display = 'block';
+  }
+
+  function showPage(pageId, navEl) {
+    // скрываем все страницы
+    document.querySelectorAll('.page').forEach(function(p) {
+      p.classList.remove('active');
+    });
+    // убираем active с nav
+    document.querySelectorAll('.nav-item').forEach(function(n) {
+      n.classList.remove('active');
+    });
+    // показываем нужную страницу
+    var target = document.getElementById('page-' + pageId);
+    if (target) target.classList.add('active');
+    if (navEl) navEl.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
